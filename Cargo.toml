@@ -1,0 +1,40 @@
+[package]
+name = "ok_bushido_blade2_converter"
+version = "0.1.0"
+edition = "2024"
+description = "Converts your own Bushido Blade 2 disc (PlayStation, USA, SLUS-00663) into glTF fighters, weapons and arenas, M4A, MP4 and PNG for OpenKumite, with an offline gallery"
+license = "MIT"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+# the command line (README.md)
+name = "bushidoblade2_convert"
+path = "src/main.rs"
+
+[dependencies]
+ok_converter_common = { git = "https://github.com/openkumite/ok_converter_common", branch = "main", default-features = false, features = ["disc", "psx"] }
+anyhow = "1"
+flate2 = "1"
+png = "0.18"
+serde_json = { version = "1", features = ["preserve_order"] }
+
+[dev-dependencies]
+cargo-husky = { version = "1.5.0", default-features = false, features = ["user-hooks"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+# matrices and vertex corners are clearer by index
+needless_range_loop = "allow"
+
+[profile.release]
+debug = 1
+
+[profile.dev]
+opt-level = 2

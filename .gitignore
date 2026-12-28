@@ -1,0 +1,23 @@
+/target
+node_modules/
+
+# Disc images and dumps (copyrighted game data)
+*.bin
+*.cue
+*.iso
+*.img
+*.chd
+*.ecm
+*.pbp
+*.zip
+*.7z
+SLUS_*
+*.XA
+*.STR
+*.BBM
+
+# Converted game data
+/out
+
+.DS_Store
+.claude/

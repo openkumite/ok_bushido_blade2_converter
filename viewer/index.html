@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bushido Blade 2 gallery</title>
+<style>
+:root { --night:#17203a; --panel:#212d4e; --raise:#2d3c65; --line:#3d4e7c; --steel:#dfe6f5; --dim:#a7b4d2; --brass:#e2b95b;
+  --title:Copperplate,"Copperplate Gothic Light","Palatino Linotype",Georgia,serif; color-scheme:dark; }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+html,body { height:100%; margin:0; }
+body { display:grid; grid-template-rows:auto minmax(0,1fr) auto; background:var(--night); color:var(--steel); font:15px/1.45 "Avenir Next","Segoe UI",Roboto,sans-serif; }
+header { display:flex; flex-wrap:wrap; align-items:end; gap:4px 28px; padding:14px 20px 0; background:var(--panel); }
+h1 { font:400 25px/1 var(--title); margin:0 0 14px; }
+h2 { font:400 21px/1.15 var(--title); margin:0; }
+h3 { font:400 17px/1.2 var(--title); margin:22px 0 8px; }
+button,select,input { font:inherit; color:inherit; }
+button { cursor:pointer; background:none; border:0; padding:6px 10px; border-radius:4px; }
+button:hover { background:var(--raise); }
+:focus-visible { outline:2px solid var(--brass); outline-offset:1px; }
+[role=tablist] { display:flex; overflow-x:auto; }
+[role=tab] { padding:8px 14px 11px; border-radius:6px 6px 0 0; color:var(--dim); white-space:nowrap; }
+[role=tab][aria-selected=true] { background:var(--night); color:var(--steel); box-shadow:inset 0 3px var(--brass); }
+main { min-height:0; position:relative; }
+.scroll { height:100%; overflow:auto; padding:20px; }
+
+/* 3D tabs */
+#three { height:100%; display:grid; grid-template-columns:290px minmax(0,1fr) 270px; }
+#three.noclips { grid-template-columns:290px minmax(0,1fr); }
+#picker,#clips { overflow:auto; padding:14px; min-height:0; }
+#clips { display:flex; flex-direction:column; gap:10px; background:var(--panel); }
+#stage { position:relative; min-width:0; min-height:0; overflow:hidden; background:linear-gradient(#24345f,#121a30 78%); }
+#stage canvas { position:absolute; inset:0; display:block; }
+#caption { position:absolute; left:18px; top:14px; pointer-events:none; text-shadow:0 1px 4px #0009; }
+#caption p { margin:3px 0 0; color:var(--dim); }
+#tools { position:absolute; right:14px; top:12px; display:flex; gap:6px; }
+#tools > * { background:#17203acc; border-radius:4px; padding:6px 10px; color:var(--steel); text-decoration:none; }
+#tools > *:hover { background:var(--raise); }
+#status { position:absolute; inset:auto 0 45%; text-align:center; }
+.faces { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:6px; }
+.pick { padding:0 0 5px; text-align:center; font-size:12.5px; line-height:1.2; border-radius:4px; background:var(--panel); overflow:hidden; display:flex; flex-direction:column; }
+.pick img,.pick i { width:100%; aspect-ratio:1; object-fit:fill; image-rendering:pixelated; background:#0c1222; margin-bottom:5px; display:block; }
+.pick i { display:grid; place-items:center; font:400 30px var(--title); color:var(--line); }
+.pick small { color:var(--dim); }
+.wide { grid-template-columns:1fr; }
+.wide .pick img { aspect-ratio:128/72; }
+[aria-pressed=true],[aria-current=true] { background:var(--raise); box-shadow:inset 0 0 0 2px var(--brass); }
+label { color:var(--dim); display:grid; gap:3px; font-size:13.5px; }
+select,input[type=search] { width:100%; background:var(--night); border:1px solid var(--line); border-radius:4px; padding:6px 8px; color:var(--steel); }
+#cliplist { overflow:auto; flex:1; min-height:120px; display:grid; align-content:start; }
+#cliplist button { text-align:left; display:flex; justify-content:space-between; gap:8px; padding:5px 9px; }
+#cliplist small { color:var(--dim); font-variant-numeric:tabular-nums; }
+#transport { position:absolute; left:18px; right:18px; bottom:14px; display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; background:#17203acc; border-radius:6px; padding:6px 12px; }
+#transport input[type=range] { accent-color:var(--brass); }
+#seek { flex:1; min-width:120px; }
+#transport label { display:flex; align-items:center; gap:6px; }
+
+/* sound, video, images */
+.tracks { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:4px 10px; }
+.tracks button { display:flex; justify-content:space-between; gap:10px; text-align:left; background:var(--panel); }
+.tracks button:hover { background:var(--raise); }
+.tracks small { color:var(--dim); font-variant-numeric:tabular-nums; }
+.pics { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:16px; }
+figure { margin:0; } figcaption { color:var(--dim); margin-top:5px; }
+.pics img { width:100%; image-rendering:pixelated; background:#0c1222; display:block; }
+.pics.face img { aspect-ratio:1; } .faces6 { grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); }
+video { display:block; max-width:100%; height:min(72vh,720px); aspect-ratio:4/3; background:#000; }
+#player { display:flex; align-items:center; gap:14px; padding:8px 20px; background:var(--panel); }
+#player audio { flex:1; height:36px; min-width:0; } #player span { min-width:130px; }
+.note { max-width:70ch; color:var(--dim); } .note li { margin:4px 0; }
+a { color:var(--brass); }
+@media (max-width:900px) {
+  main { overflow:auto; }
+  #three,#three.noclips { height:auto; grid-template-columns:minmax(0,1fr); }
+  body { grid-template-columns:minmax(0,1fr); } header { min-width:0; } [role=tablist] { max-width:100%; }
+  #stage { height:62vh; order:-1; } #picker { max-height:none; } #clips { height:60vh; }
+  .faces { grid-template-columns:repeat(auto-fill,minmax(82px,1fr)); }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Bushido Blade 2</h1>
+  <div role="tablist" aria-label="Gallery sections" id="tabs"></div>
+</header>
+<main>
+  <section id="three" role="tabpanel" hidden>
+    <div id="picker"></div>
+    <div id="stage">
+      <div id="caption"><h2></h2><p></p></div>
+      <div id="tools"><button id="home">Reset view</button><a id="save" download>Download GLB</a></div>
+      <div id="status" role="status"></div>
+      <div id="transport">
+        <button id="toggle">Pause</button>
+        <input type="range" id="seek" min="0" max="1" step="0.001" value="0" aria-label="Position in move">
+        <label>Speed <input type="range" id="speed" min="0.1" max="2" step="0.1" value="1"></label>
+        <label><input type="checkbox" id="follow" checked> Follow</label>
+      </div>
+    </div>
+    <div id="clips">
+      <label>Moves for <select id="set"></select></label>
+      <label>Find a move <input type="search" id="find" placeholder="attack, run, win"></label>
+      <div id="cliplist"></div>
+    </div>
+  </section>
+  <section id="flat" class="scroll" role="tabpanel" hidden></section>
+</main>
+<footer id="player" hidden><span id="now"></span><audio id="audio" controls></audio></footer>
+
+<script src="assets/gallery.js"></script>
+<script src="assets/viewer.js"></script>
+<script>
+const G = window.GALLERY, $ = s => document.querySelector(s);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const time = s => s < 60 ? s.toFixed(1) + ' s' : Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+// Plain names for the game's move states; unlisted ones keep the game's own word.
+const STATES = { NORMAL:'Idle', ATTACK:'Attack', DAM:'Hit', END_GAME:'End of duel', KAISYAKU:'Finishing blow', KOROGARI:'Roll', NOBORI:'Climb', OKIAGARI:'Get up', SUBWEP:'Sub-weapon',
+  SYASTEP:'Crouch step', UKE:'Block', HAJI:'Parry', HAJIKARE:'Parried', SERI:'Blade lock', SERIEXIT:'Blade lock break', RELOAD:'Reload', KARAMI:'Grapple', KARAMI_ED:'Grapple end', SUNA:'Throw sand',
+  RUN:'Run', RUN_ST:'Run start', RUN_ED:'Run stop', ARUN:'Running attack', DTH:'Death', KAMAE:'Stance', KAMAE_KA:'Stance change', SJUMP:'Short jump', MJUMP:'Medium jump', LJUMP:'Long jump', WALK:'Walk', STEP:'Step',
+  START:'Duel intro', APPEAR:'Entrance', CHAKUTI:'Landing', SYAGAMI:'Crouch', WIN:'Win', POSE:'Win pose', KAISHAKU_ST:'Finishing blow start' };
+const label = name => { // U123_012_ATTACK
+  const m = /^[A-Z]+\d*_(\d+)_(.+)$/.exec(name);
+  return m ? `${STATES[m[2]] ?? m[2].toLowerCase().replaceAll('_', ' ')} ${+m[1]}` : 'Win pose';
+};
+const WEAPONS = ['Katana', 'Broadsword', 'Nodachi', 'Long sword', 'Naginata', 'Yari'];
+
+const byName = (rows, group) => { const m = new Map(); for (const r of rows) m.set(r[group], [...(m.get(r[group]) ?? []), r]); return m; };
+const picks = {
+  fighters: () => [...byName(G.fighters, 'clan')].flatMap(([clan, list]) => [el('h3', { textContent: clan === 'Other' ? 'Others and Slash Mode' : clan }), grid(list, 'faces', f =>
+    card(f, f.face ? el('img', { src: f.face, alt: '', loading: 'lazy' }) : el('i', { textContent: '?' }), f.name, f.outfit))]),
+  arenas: () => [grid(G.arenas, 'faces wide', a => card(a, a.pic && el('img', { src: a.pic, alt: '', loading: 'lazy' }), a.name))],
+  weapons: () => [false, true].flatMap(p => [el('h3', { textContent: p ? 'Practice weapons' : 'Weapons, sub-weapons and scabbards' }),
+    grid(G.weapons.filter(w => w.practice === p), 'faces', w => card(w, null, w.name))]),
+};
+function card(item, pic, name, small) {
+  const b = el('button', { className: 'pick', onclick: () => pick(item) }, ...(pic ? [pic] : []), name);
+  if (small) b.append(el('br'), el('small', { textContent: small }));
+  if (!pic) b.style.padding = '10px 4px';
+  b.dataset.id = item.id;
+  return b;
+}
+const grid = (list, cls, f) => el('div', { className: cls }, ...list.map(f));
+
+let viewer, tab, current = {}, base = [];
+const KIND = { fighters: 'fighter', arenas: 'arena', weapons: 'weapon' };
+
+async function pick(item) {
+  current[tab] = item;
+  const mine = tab;
+  document.querySelectorAll('#picker .pick').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === item.id));
+  $('#caption h2').textContent = item.name;
+  $('#caption p').textContent = item.outfit ?? '';
+  $('#save').href = item.file;
+  $('#status').textContent = 'Loading…';
+  location.replace(`#${mine}/${item.id}`);
+  try {
+    const gltf = await viewer.show(item.file, KIND[mine]);
+    if (!gltf) return;
+    $('#status').textContent = '';
+    if (mine === 'fighters') { base = gltf.animations; fillSets(item); await useSet(item.sets[0]); }
+  } catch (e) {
+    $('#status').textContent = `${e.message}. Keep index.html next to its assets folder.`;
+  }
+}
+
+function fillSets(f) {
+  const opt = (v, t) => el('option', { value: v, textContent: t });
+  const extra = G.motions.map(m => m.id).filter(id => id !== 'COMMON' && !f.sets.includes(id));
+  $('#set').replaceChildren(opt('COMMON', 'Any weapon: walking, falls, deaths'),
+    el('optgroup', { label: `${f.name}'s weapons` }, ...f.sets.map((s, i) => opt(s, WEAPONS[i]))),
+    el('optgroup', { label: 'Other motion files' }, ...extra.map(id => opt(id, id))));
+}
+
+async function useSet(id) {
+  const f = current.fighters, i = f.sets.indexOf(id);
+  $('#set').value = id;
+  $('#status').textContent = 'Loading…';
+  let clips = base.filter(c => c.name.startsWith(id + '_') || (id === 'COMMON' && c.name === 'WIN_POSE'));
+  try {
+    if (!clips.length) clips = (await BB2.loadGlb(G.motions.find(m => m.id === id).file)).animations;
+    if (i >= 0) await viewer.arm(G.weapons.find(w => w.type === WEAPONS[i])?.file);
+  } catch (e) { $('#status').textContent = e.message; return; }
+  if (current.fighters !== f || $('#set').value !== id) return;
+  $('#status').textContent = '';
+  $('#cliplist').replaceChildren(...clips.map(c => el('button', { onclick: e => play(c, e.currentTarget) },
+    el('span', { textContent: label(c.name) }), el('small', { textContent: time(c.duration), title: c.name }))));
+  $('#find').value = '';
+  const first = Math.max(0, clips.findIndex(c => c.name.endsWith('_KAMAE')));
+  if (clips.length) play(clips[first], $('#cliplist').children[first]);
+}
+function play(clip, button) {
+  document.querySelectorAll('#cliplist [aria-current]').forEach(b => b.removeAttribute('aria-current'));
+  button.setAttribute('aria-current', true);
+  viewer.play(clip);
+  setPaused(false);
+}
+function setPaused(p) { viewer.paused = p; $('#toggle').textContent = p ? 'Play' : 'Pause'; }
+
+const sound = a => el('button', { onclick: e => {
+  document.querySelectorAll('.tracks [aria-current]').forEach(b => b.removeAttribute('aria-current'));
+  e.currentTarget.setAttribute('aria-current', true);
+  $('#player').hidden = false; $('#now').textContent = a.name; $('#audio').src = a.file; $('#audio').play();
+} }, el('span', { textContent: a.name }), el('small', { textContent: time(a.secs) }));
+const sounds = (group, from, name) => { const l = G.audio.filter(a => a.group === group); return [...byName(l, 'from')].flatMap(([k, rows]) => [
+  el('h3', { textContent: from(k) }), el('div', { className: 'tracks' }, ...rows.map((a, i) => sound({ ...a, name: name(a, i) })))]); };
+const who = id => { const f = G.fighters.find(f => f.id === id); return f ? f.name + (f.outfit ? `, ${f.outfit.toLowerCase()}` : '') : id; };
+const place = k => { const m = /^STAGE(\d+)/.exec(k); return m ? G.arenas[+m[1]].name : ({ JADGE: 'Judge', SYSTEM: 'Menus', NINJA_C: 'Ninja', OTHER_C: 'Shared' })[k] ?? 'Weapon hits'; };
+const pics = (list, cls = '') => el('div', { className: 'pics ' + cls }, ...list.map(i => el('figure', {}, el('a', { href: i.file, target: '_blank' }, el('img', { src: i.file, alt: i.name, loading: 'lazy' })), el('figcaption', { textContent: i.name }))));
+
+const flat = {
+  ost: () => { let n = 0; return [el('h2', { textContent: 'Soundtrack' }), el('div', { className: 'tracks', style: 'margin-top:14px' }, ...G.audio.filter(a => a.group === 'ost').map(a => sound({ ...a, name: `Track ${++n}` }))),
+    el('h2', { textContent: 'Story endings', style: 'margin:30px 0 14px' }), el('div', { className: 'tracks' }, ...G.audio.filter(a => a.group === 'endings').map((a, i) => sound({ ...a, name: `Ending ${i + 1}` })))]; },
+  voices: () => [el('h2', { textContent: 'Fighter voices' }), ...sounds('voices', who, (a, i) => `Voice ${i + 1}`), el('h2', { textContent: 'Cutscene lines', style: 'margin-top:34px' }), ...sounds('cutscenes', k => k, (a, i) => `Line ${i + 1}`)],
+  sfx: () => [el('h2', { textContent: 'Sound effects' }), ...sounds('sfx', place, (a, i) => `Sound ${i + 1}`)],
+  video: () => G.videos.map(v => el('figure', {}, el('h2', { textContent: v.name, style: 'margin-bottom:12px' }), el('video', { src: v.file, controls: true, preload: 'metadata' }))),
+  images: () => [el('h2', { textContent: 'Portraits' }), pics([...new Map(G.fighters.filter(f => f.face).map(f => [f.face, { name: f.name, file: f.face }])).values()], 'face faces6'),
+    el('h2', { textContent: 'Arena cards', style: 'margin:30px 0 14px' }), pics(G.arenas.filter(a => a.pic).map(a => ({ name: a.name, file: a.pic }))),
+    el('h2', { textContent: 'Screens and sheets', style: 'margin:30px 0 14px' }), pics(G.images)],
+  about: () => [el('h2', { textContent: 'What is in here' }), el('div', { className: 'note' },
+    el('p', { textContent: `${G.fighters.length} fighter models, ${G.motions.reduce((n, m) => n + m.clips, 0)} moves, ${G.arenas.length} arenas, ${G.weapons.length} weapon models and ${G.audio.length} sounds, converted from the original disc. Every file sits in the assets folder in an ordinary format: GLB, PNG, M4A or MP4.` }),
+    el('p', { textContent: 'Names of fighters who never appear on the select screen are descriptions, not official names.' }),
+    el('h3', { textContent: 'Not converted' }), el('ul', {}, ...[
+      'Cutscene scripts and their camera and body motion (the lines themselves are under Voices).',
+      'Fall and break animations of cuttable props in three arenas.',
+      'The low-detail stand-in models the game draws at a distance.',
+      'Blood and dirt versions of the fighters\' textures.',
+      'Colours of four menu sheets, which are shown in grey.', ...G.problems].map(t => el('li', { textContent: t })))) ],
+};
+const TABS = { fighters: 'Fighters', arenas: 'Arenas', weapons: 'Weapons', ost: 'OST', voices: 'Voices', sfx: 'Sound effects', video: 'Video', images: 'Images', about: 'About' };
+
+function open(name, id) {
+  tab = name;
+  for (const b of $('#tabs').children) { const on = b.dataset.tab === name; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; }
+  const three = name in KIND;
+  $('#three').hidden = !three; $('#flat').hidden = three;
+  if (!three) { document.querySelectorAll('video').forEach(v => v.pause()); $('#flat').replaceChildren(...flat[name]()); if (!$('#flat').querySelector('button,video,img,.note')) $('#flat').replaceChildren(el('p', { className: 'note', textContent: 'This disc image keeps no music, speech or movies. Convert a .cue, .bin or .chd image to get them.' })); $('#flat').scrollTop = 0; location.replace('#' + name); return; }
+  viewer ??= makeViewer();
+  if (!viewer) return;
+  $('#three').className = name === 'fighters' ? '' : 'noclips';
+  $('#clips').hidden = $('#transport').hidden = name !== 'fighters';
+  $('#picker').replaceChildren(...picks[name]()); $('#picker').scrollTop = 0;
+  pick(G[name].find(x => x.id === id) ?? current[name] ?? G[name][0]);
+}
+function makeViewer() {
+  try {
+    const v = new BB2.Viewer($('#stage'));
+    v.onframe = a => { if (a && document.activeElement !== $('#seek')) $('#seek').value = a.time / a.getClip().duration || 0; };
+    return v;
+  } catch { $('#status').textContent = 'This browser cannot show 3D (WebGL is off). The GLB files are in the assets folder.'; }
+}
+$('#tabs').append(...Object.entries(TABS).map(([k, t]) => { const b = el('button', { textContent: t, onclick: () => open(k) }); b.setAttribute('role', 'tab'); b.dataset.tab = k; return b; }));
+$('#tabs').onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; const l = [...$('#tabs').children]; const b = l[(l.findIndex(x => x.dataset.tab === tab) + d + l.length) % l.length]; b.focus(); b.click(); };
+$('#set').onchange = e => useSet(e.target.value);
+$('#find').oninput = e => { const q = e.target.value.trim().toLowerCase(); for (const b of $('#cliplist').children) b.hidden = !b.textContent.toLowerCase().includes(q); };
+$('#toggle').onclick = () => setPaused(!viewer.paused);
+$('#seek').oninput = e => { if (!viewer.action) return; setPaused(true); viewer.action.time = e.target.value * viewer.action.getClip().duration; };
+$('#seek').onchange = e => e.target.blur();
+$('#speed').oninput = e => viewer.speed = +e.target.value;
+$('#follow').onchange = e => viewer.follow = e.target.checked;
+// One sound at a time: starting the video or a track pauses the other.
+document.addEventListener('play', e => document.querySelectorAll('audio,video').forEach(m => m !== e.target && m.pause()), true);
+$('#home').onclick = () => viewer.home();
+const [t0, id0] = location.hash.slice(1).split('/');
+open(t0 in TABS ? t0 : 'fighters', id0);
+</script>
+</body>
+</html>
