@@ -7,6 +7,7 @@ mod media;
 mod mesh;
 mod motion;
 mod names;
+mod pack;
 mod rig;
 mod stage;
 
@@ -14,6 +15,7 @@ use anyhow::{Context, Result, bail, ensure};
 use disc::*;
 use glb::Glb;
 use ok_converter_common::io::{Ctx, DiscFile};
+pub use pack::{Wanted, pack};
 use serde_json::{Value, json};
 use std::{
     collections::{BTreeMap, HashSet},
@@ -104,7 +106,7 @@ fn face_front(g: &mut Glb, name: &str, kids: &[usize]) {
     g.roots = vec![n];
 }
 
-fn fighter(d: &[u8], exe: &Exe, scale: f32, weapon: &[u8], clips: &[&motion::Clip]) -> Result<Vec<u8>> {
+fn fighter(d: &[u8], exe: &Exe, scale: f32, weapon: Option<&[u8]>, clips: &[&motion::Clip]) -> Result<Vec<u8>> {
     let r = rig::Rig::new(exe, scale)?;
     let s = sections(d)?;
     let vram = mesh::Vram::load(s[s.len() - 1], 0)?;
@@ -134,12 +136,14 @@ fn fighter(d: &[u8], exe: &Exe, scale: f32, weapon: &[u8], clips: &[&motion::Cli
     let m = g.mesh("body", 0, &body, true).context("empty body")?;
     let ibm: Vec<_> = joints.iter().map(|&k| r.inverse_bind(k)).collect();
     let skin = g.skin(&joints, &ibm);
-    let ws = sections(weapon)?;
-    let sword = mesh::rigid(mesh::list(ws[0])?[0])?;
-    g.materials(1, &mesh::Vram::load(ws[2], 0)?, &[&sword])?;
-    if let Some(m) = g.mesh("katana", 1, &sword, false) {
-        let n = g.node(json!({"name": "katana", "mesh": m}));
-        g.nodes[19]["children"] = json!([n]);
+    if let Some(weapon) = weapon {
+        let ws = sections(weapon)?;
+        let sword = mesh::rigid(mesh::list(ws[0])?[0])?;
+        g.materials(1, &mesh::Vram::load(ws[2], 0)?, &[&sword])?;
+        if let Some(m) = g.mesh("katana", 1, &sword, false) {
+            let n = g.node(json!({"name": "katana", "mesh": m}));
+            g.nodes[19]["children"] = json!([n]);
+        }
     }
     let n = g.node(json!({"name": "body", "mesh": m, "skin": skin}));
     face_front(&mut g, "fighter", &[0, n]);
@@ -211,6 +215,11 @@ struct Fighter<'a> {
     number: usize,
 }
 
+/// The weapon archives, with their sounds.
+fn weapon_files(nd: &BTreeMap<String, Vec<u8>>) -> impl Iterator<Item = (&String, &Vec<u8>)> {
+    nd.iter().filter(|(k, _)| k.contains("/WEP") && !k.ends_with("NULL"))
+}
+
 struct Sound {
     group: &'static str,
     id: String,
@@ -225,7 +234,6 @@ pub fn convert(ctx: &Ctx, data: &dyn DiscFile) -> Result<()> {
     let d = Files::open(data)?;
     let exe = Exe::load(&d)?;
     let nd = ndata(&d, &exe)?;
-    let nd_weapons = || nd.iter().filter(|(k, _)| k.contains("/WEP") && !k.ends_with("NULL"));
     let problems = Mutex::new(Vec::<String>::new());
     let note = |m: String| {
         ctx.log(&format!("  ! {m}"));
@@ -297,7 +305,7 @@ pub fn convert(ctx: &Ctx, data: &dyn DiscFile) -> Result<()> {
         let w = motion::win(&win, ch)?;
         clips.push(&w);
         let scale = i16_at(exe.at(0x8009_4c68), f.number * 2)? as f32 / 4096.;
-        let glb = fighter(f.data, &exe, scale, entry(&nd, "DATA8/WEP0000")?, &clips).with_context(|| f.id.clone())?;
+        let glb = fighter(f.data, &exe, scale, Some(entry(&nd, "DATA8/WEP0000")?), &clips).with_context(|| f.id.clone())?;
         let rel = format!("assets/fighters/{}.glb", f.id);
         save_glb(ctx, &rel, &glb)?;
         Ok(json!({"id": f.id, "name": f.name, "clan": f.clan, "outfit": f.outfit, "file": rel, "sets": sets, "clips": clips.len(),
@@ -330,7 +338,7 @@ pub fn convert(ctx: &Ctx, data: &dyn DiscFile) -> Result<()> {
     // ---- weapons: every distinct model in the weapon files
     let mut weapons: Vec<Value> = Vec::new();
     let mut seen = HashSet::new();
-    for (set, d) in nd_weapons() {
+    for (set, d) in weapon_files(&nd) {
         for (m, b) in stage::separate(d)? {
             if !seen.insert(b.clone()) {
                 continue;
@@ -381,7 +389,7 @@ pub fn convert(ctx: &Ctx, data: &dyn DiscFile) -> Result<()> {
     for f in d.files.keys().filter(|f| f.starts_with("LOADSE") && !f.ends_with(".XA")) {
         sounds(stem(f), "sfx", &d.read(f)?)?;
     }
-    for (k, v) in nd_weapons() {
+    for (k, v) in weapon_files(&nd) {
         sounds(&k.replace('/', "_"), "sfx", v)?;
     }
     gallery["audio"] = par(ctx.jobs, &clips, |c| {
@@ -482,8 +490,7 @@ mod tests {
         assert_eq!(clips, 2772);
         assert!(jumps * 200 < steps, "{jumps} jumps in {steps} steps");
         for (id, ..) in names::FIGHTERS {
-            fighter(entry(&nd, &format!("DATA0/{id}")).unwrap(), &exe, 1., entry(&nd, "DATA8/WEP0000").unwrap(), &[])
-                .unwrap();
+            fighter(entry(&nd, &format!("DATA0/{id}")).unwrap(), &exe, 1., None, &[]).unwrap();
         }
         for i in 0..38 {
             stage::convert(entry(&nd, &format!("DATA2/S{i:02}")).unwrap(), i).unwrap();
