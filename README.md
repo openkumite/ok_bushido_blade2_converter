@@ -46,8 +46,7 @@ of `assets/motions` play on any of them by node name; the weapon hangs from the 
 
 ## Known gaps
 
-- There is no pack for OpenKumite yet, and no install of these fighters into the game: hits, damage and move commands are not
-  read.
+- Hits, damage and move commands are not read, and there is no install of these fighters into other games.
 - Clips play at 30 frames a second, which looks right but was not found in the game's code. The pitch of voices and effects
   comes from the sound banks' tones and is an estimate too.
 - Fighters' names were matched to the models by looks. The names of the weapons, of six arenas and of characters who are not
@@ -61,6 +60,10 @@ of `assets/motions` play on any of them by node name; the weapon hangs from the 
 
 `convert(ctx, disc)`: the disc's data track (a `DiscFile` of ok_converter_common) into `ctx.out`, any `Vfs`, on `ctx.jobs`
 threads.
+
+`pack(ctx, disc, wanted)`: only the files and the clips a game asks for, without ffmpeg and on one thread if need be, as WASI
+does: fighters without clips or a weapon, motion sets, arenas, weapons, PNG, FLAC and WAV.
+[ok_bushido_blade2_pak_builder](https://github.com/openkumite/ok_bushido_blade2_pak_builder) uses it.
 
 ## Repository
 
