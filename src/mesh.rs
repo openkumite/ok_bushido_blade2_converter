@@ -151,6 +151,12 @@ pub fn list(sec: &[u8]) -> Result<Vec<&[u8]>> {
     sections(sec)
 }
 
+/// A polygon's normal. The console loads x and y as one word, so one that starts in the middle of a word is z, x, y.
+fn normal(d: &[u8], polygon: usize, offset: usize) -> Result<[f32; 3]> {
+    let [a, b, c] = vec3(d, polygon + offset)?;
+    Ok(if offset.is_multiple_of(4) { [a, b, c] } else { [b, c, a] })
+}
+
 /// Rigid mesh. Vertices stay in PS1 units; joints are left at 0.
 pub fn rigid(d: &[u8]) -> Result<Mesh> {
     let (n, kind) = (u16_at(d, 0)? as usize, u16_at(d, 2)?);
@@ -208,7 +214,7 @@ pub fn rigid(d: &[u8]) -> Result<Mesh> {
             for k in 0..corners {
                 v[k] = Vert {
                     pos: *pos.get(byte(d, p + idx + k)?).context("vertex index out of range")?,
-                    nrm: if unlit { [0., -1., 0.] } else { vec3(d, p + nrm + if gouraud { k * 6 } else { 0 })? },
+                    nrm: if unlit { [0., -1., 0.] } else { normal(d, p, nrm + if gouraud { k * 6 } else { 0 })? },
                     uv: uv(d, p + 6 + k * 2)?,
                     joints: [0, 0],
                     weight: 1.,
@@ -364,4 +370,38 @@ pub fn skinned(
         }
     }
     Ok(mesh)
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod tests {
+    use super::*;
+
+    /// A floor looks up (-y), whether its polygons are triangles or quads.
+    #[test]
+    fn normals_in_the_middle_of_a_word_are_rotated() {
+        let [zero, up] = [0i16.to_le_bytes(), (-4096i16).to_le_bytes()].map(|b| b.to_vec());
+        for (kind, stride, offset, order) in [(0x04, 24, 16, [&zero, &up, &zero]), (0x0c, 24, 18, [&zero, &zero, &up])]
+        {
+            // Four corners of a square on the floor, then one group of one polygon.
+            let mut d = vec![4, 0, 1, 0];
+            d.extend(
+                [[0i16, 0, 0], [100, 0, 0], [0, 0, 100], [100, 0, 100]]
+                    .as_flattened()
+                    .iter()
+                    .flat_map(|v| v.to_le_bytes()),
+            );
+            d.extend([1, 0, kind, 0]);
+            let mut polygon = vec![0; stride];
+            polygon[if kind == 0x0c { 14 } else { 12 }..][..3].copy_from_slice(&[0, 1, 2]);
+            polygon[offset..offset + 6].copy_from_slice(&order.map(|v| v.clone()).concat());
+            d.extend(polygon);
+            d.extend([0; 4]);
+            let mesh = rigid(&d).unwrap();
+            assert!(!mesh.tris.is_empty());
+            for v in mesh.tris.iter().flat_map(|t| &t.1) {
+                assert_eq!(v.nrm, [0., -4096., 0.], "kind {kind:#x}");
+            }
+        }
+    }
 }
