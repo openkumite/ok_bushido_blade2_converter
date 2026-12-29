@@ -41,8 +41,8 @@ of 0. Type 0x20 and 0x21 are untextured shadow volumes, 4 bytes a polygon. Else 
 | 4 | a normal for each corner |
 
 A polygon: u16 texture page, u8, u8 GPU code (bit 1: half-transparent), u16 palette, u8 u, v for each corner, then the vertex
-indices (u8) and the normals (three i16). Its size is 24 bytes, a quad's too; 36 and 44 with a normal for each corner; 16 and
-20 unlit.
+indices (u8) and the normals (three i16: x, y, z, or z, x, y for one whose offset in the polygon is not a multiple of 4, as in
+every flat quad). Its size is 24 bytes, a quad's too; 36 and 44 with a normal for each corner; 16 and 20 unlit.
 
 ## Skinned meshes (`mesh.rs`)
 
