@@ -13,7 +13,9 @@ pub struct Wanted<'a> {
 /// Writes the wanted files into `ctx.out`. The names are the gallery's, but nothing is shared between two files: a fighter
 /// has neither clips nor a weapon, and a motion set only the wanted clips, for the skeleton of a fighter of scale 1.
 ///
-/// - `fighters/M000.glb`, `motions/U123.glb`, `arenas/S00.glb`, `weapons/katana.glb` (the first model of each type)
+/// - `fighters/M000.glb`, `motions/U123.glb`, `arenas/S00.glb`, `weapons/katana.glb` (the first model of each type),
+///   `weapons/mesh_20.glb` (any other, by its number in `DATA8/WEP0000`)
+/// - `motions/WIN.glb`: every fighter's own winning pose, as `WIN_002_M002`, with the fighter's place in [`names`]
 /// - `ost/BB2_M1_00.flac`, `sfx/SYSTEM_0_01.wav`, `voices/M000_0_01.wav`
 /// - `images/portraits/portrait_00.png`, `images/arenas/S00_title.png`, `images/screens/TITLE.png`
 ///
@@ -42,6 +44,17 @@ pub fn pack(ctx: &Ctx, data: &dyn DiscFile, want: &Wanted) -> Result<()> {
         };
         jobs.push((format!("motions/{}.glb", stem(f)), Box::new(make)));
     }
+    let make = |_: &str| {
+        let win = d.read("MOTION/WIN.DAT")?;
+        let clip = |(number, (id, ..)): (usize, (&str, &str, &str, &str, Option<usize>))| {
+            let ch = *exe.at(0x8008_d538).get(number).context("no motion number")? as usize;
+            Ok(motion::Clip { name: format!("WIN_{number:03}_{id}"), ..motion::win(&win, ch)? })
+        };
+        let mut clips = names::FIGHTERS.into_iter().enumerate().map(clip).collect::<Result<Vec<_>>>()?;
+        clips.retain(|c| (want.clip)(&c.name));
+        motion_pack(exe, &clips)
+    };
+    jobs.push(("motions/WIN.glb".into(), Box::new(make)));
     for i in 0..names::ARENAS.len() {
         let make = move |_: &str| Ok(stage::convert(entry(nd, &format!("DATA2/S{i:02}"))?, i)?.0);
         jobs.push((format!("arenas/S{i:02}.glb"), Box::new(make)));
@@ -58,6 +71,13 @@ pub fn pack(ctx: &Ctx, data: &dyn DiscFile, want: &Wanted) -> Result<()> {
             Ok(all.into_iter().find(|w| w.0 == m).context("no such weapon")?.1)
         };
         jobs.push((format!("weapons/{}.glb", name.to_lowercase().replace(' ', "_")), Box::new(make)));
+    }
+    for m in 0..stage::WEAPON_MESHES {
+        let make = move |_: &str| {
+            let all = stage::separate(entry(nd, "DATA8/WEP0000")?)?;
+            Ok(all.into_iter().find(|w| w.0 == m).context("no such weapon")?.1)
+        };
+        jobs.push((format!("weapons/mesh_{m:02}.glb"), Box::new(make)));
     }
     for i in 0..20 {
         let make = move |_: &str| portrait(sel, i).and_then(|(w, h, px)| glb::png(w, h, &px));
@@ -139,9 +159,11 @@ mod tests {
             "images/portraits/portrait_00.png",
             "images/screens/TITLE.png",
             "motions/U123.glb",
+            "motions/WIN.glb",
             "sfx/SYSTEM_0_01.wav",
             "voices/M000_0_01.wav",
             "weapons/long_sword.glb",
+            "weapons/mesh_20.glb",
         ];
         if data.whole_sectors() {
             files.push("ost/BB2_M3_00.flac");
@@ -149,7 +171,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("ok_bushido_blade2_pack_{}", std::process::id()));
         let out = StdFs(dir.clone());
         let ctx = Ctx { out: &out, log: &|_| {}, jobs: 1 };
-        let clip = |c: &str| c == "U123_028_KAMAE";
+        let clip = |c: &str| c == "U123_028_KAMAE" || c == "WIN_002_M002";
         pack(&ctx, data, &Wanted { clip: &clip, file: &|f| files.contains(&f) }).unwrap();
         for f in &files {
             assert!(out.exists(f), "{f}");
