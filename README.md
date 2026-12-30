@@ -53,7 +53,7 @@ of `assets/motions` play on any of them by node name; the weapon hangs from the 
   on the select screen are descriptions. Some moves keep the game's own word (`KZRE`).
 - Left out: the cutscenes' scripts (camera and bodies), the breakable objects of three arenas, the low-detail and hand models,
   the blood and dirt textures, the sound banks `SEL1`, `SEL2` and `GAME*`, which weapon the gun motions belong to.
-- Four menu sheets are grey: the program chooses their colours.
+- Four menu sheets and most of the effects are grey: the program chooses their colours.
 - Other releases of the game are not supported.
 
 ## As a library
