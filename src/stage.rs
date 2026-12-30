@@ -84,6 +84,9 @@ pub fn convert(d: &[u8], id: usize) -> Result<(Vec<u8>, Vec<String>)> {
 /// Texture list of weapon meshes 27 and up (scabbards reuse their sword's); lower ones use their own number.
 const SHARED: [usize; 24] = [24, 0, 1, 0, 1, 2, 3, 2, 3, 11, 11, 13, 13, 22, 22, 14, 14, 17, 17, 27, 28, 29, 30, 31];
 
+/// Of `DATA8/WEP0000`, with the shadows of each.
+pub const WEAPON_MESHES: usize = 102;
+
 /// Every visible mesh of a weapon file as its own model: (mesh index, GLB).
 pub fn separate(d: &[u8]) -> Result<Vec<(usize, Vec<u8>)>> {
     let s = sections(d)?;
