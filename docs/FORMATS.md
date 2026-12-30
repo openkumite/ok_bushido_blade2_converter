@@ -27,6 +27,12 @@ The names are in the executable: pointers at 0x800955e0.
 list is a u32 count and entries of 12 bytes: u32 offset of a TIM, then u16 x, y of its pixels and x, y of its palette in video
 memory. A fighter's further lists are blood and dirt; a weapon file has a list for each weapon.
 
+## Effects (`effects.rs`)
+
+`TIM2D/GAME.BNK` (and `GAMECHAN`, `GAMEDAN`, `GAMESTO`, `GAMETRA`, the same but for the words after it) starts with 256 rows
+of 256 bytes: 252 of texels of 4 bits (flares, sparks, smoke, flames, muzzle flashes, rings), 4 of eight palettes each. Which
+palette a part has is not in the file; the converter's table was matched by looks.
+
 ## Rigid meshes (`mesh.rs`)
 
 u16 vertices, u16 kind (not 0), the vertices (three i16), padding to 4 bytes, then groups of u16 count, u16 type up to a count

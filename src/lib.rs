@@ -2,6 +2,7 @@
 //! opens from disk: [`convert`]. README.md describes the output, docs/FORMATS.md the disc's formats.
 
 mod disc;
+mod effects;
 mod glb;
 mod media;
 mod mesh;

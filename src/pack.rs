@@ -17,7 +17,8 @@ pub struct Wanted<'a> {
 ///   `weapons/mesh_20.glb` (any other, by its number in `DATA8/WEP0000`)
 /// - `motions/WIN.glb`: every fighter's own winning pose, as `WIN_002_M002`, with the fighter's place in [`names`]
 /// - `ost/BB2_M1_00.flac`, `sfx/SYSTEM_0_01.wav`, `voices/M000_0_01.wav`
-/// - `images/portraits/portrait_00.png`, `images/arenas/S00_title.png`, `images/screens/TITLE.png`
+/// - `images/portraits/portrait_00.png`, `images/arenas/S00_title.png`, `images/screens/TITLE.png`,
+///   `images/effects.png` ([`effects`])
 ///
 /// Unlike [`convert`], anything that cannot be converted is an error. An image without whole sectors has no music.
 pub fn pack(ctx: &Ctx, data: &dyn DiscFile, want: &Wanted) -> Result<()> {
@@ -87,6 +88,8 @@ pub fn pack(ctx: &Ctx, data: &dyn DiscFile, want: &Wanted) -> Result<()> {
         let make = move |_: &str| mesh::tim(&d.read(f)?, 0).and_then(|(w, h, px)| glb::png(w, h, &px));
         jobs.push((format!("images/screens/{}.png", stem(f)), Box::new(make)));
     }
+    let make = |_: &str| glb::png(effects::SIZE[0], effects::SIZE[1], &effects::sheet(&d.read("TIM2D/GAME.BNK")?)?);
+    jobs.push(("images/effects.png".into(), Box::new(make)));
     jobs.retain(|(path, _)| (want.file)(path));
     ctx.log(&format!("Converting {} files, the sounds and the music", jobs.len()));
     par(ctx.jobs, &jobs, |(path, make)| ctx.out.write(path, &make(path).with_context(|| path.clone())?))?;
@@ -156,6 +159,7 @@ mod tests {
             "arenas/S00.glb",
             "fighters/M000.glb",
             "images/arenas/S00_title.png",
+            "images/effects.png",
             "images/portraits/portrait_00.png",
             "images/screens/TITLE.png",
             "motions/U123.glb",
